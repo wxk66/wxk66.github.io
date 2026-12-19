@@ -1,0 +1,45 @@
+name: Deploy to GitHub Pages
+
+on:
+  # 推送到 main 分支时自动构建并发布
+  push:
+    branches: [main]
+  # 也可以在 Actions 页面手动触发
+  workflow_dispatch:
+
+# 允许 Action 读取仓库、写入 Pages、使用 OIDC 部署
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# 同一时间只跑一个部署，新的推送不打断正在进行的发布
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Install, build, and upload
+        uses: withastro/action@v6
+        env:
+          # 构建时拉取 GitHub 项目数据，避免匿名 API 限流
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          # 让 sitemap / canonical / RSS 使用 GitHub Pages 地址
+          SITE_URL: https://wxk66.github.io
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v5

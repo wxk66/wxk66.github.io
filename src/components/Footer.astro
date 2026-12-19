@@ -1,0 +1,43 @@
+---
+/** 极简页脚：版权 + GitHub / RSS / 邮箱 */
+import { SITE } from '../config/site';
+import Icon from './Icon.astro';
+
+const year = new Date().getFullYear();
+---
+
+<footer class="border-t border-line">
+  <div
+    class="container-page flex flex-col items-center justify-between gap-3 py-8 text-sm text-muted sm:flex-row"
+  >
+    <p>
+      © {year}
+      {SITE.name} · 用
+      <a
+        href="https://astro.build"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="hover:text-fg">Astro</a
+      > 构建
+    </p>
+
+    <div class="flex items-center gap-5">
+      <a
+        href={SITE.github}
+        target="_blank"
+        rel="noopener noreferrer"
+        class="flex items-center gap-1.5 hover:text-fg"
+      >
+        <Icon name="github" size={15} />
+        GitHub
+      </a>
+      <!-- data-astro-reload：RSS 是 XML 资源，必须整页跳转，
+           否则会被 View Transitions 当成页面渲染成一片空白 -->
+      <a href="/rss.xml" data-astro-reload class="flex items-center gap-1.5 hover:text-fg">
+        <Icon name="rss" size={15} />
+        RSS
+      </a>
+      <a href={`mailto:${SITE.email}`} class="hover:text-fg">邮箱</a>
+    </div>
+  </div>
+</footer>

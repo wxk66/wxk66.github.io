@@ -1,0 +1,56 @@
+---
+/**
+ * 项目卡片：名称、一句话描述、语言圆点、Star 数。
+ * 整卡是 GitHub 外链（用户主动点击才跳转，站点本身不请求 GitHub）。
+ */
+import Icon from './Icon.astro';
+import { languageColor, type Project } from '../types';
+import { formatStars } from '../utils/projects';
+
+interface Props {
+  project: Project;
+}
+
+const { project } = Astro.props;
+---
+
+<a
+  href={project.url}
+  target="_blank"
+  rel="noopener noreferrer"
+  class="card group relative flex h-full flex-col p-5"
+  data-tilt
+>
+  <div class="flex items-center justify-between gap-2">
+    <h3 class="font-semibold tracking-tight transition-colors duration-150 group-hover:text-accent">
+      {project.name}
+    </h3>
+    <Icon
+      name="arrow-up-right"
+      size={15}
+      class="shrink-0 text-muted opacity-0 transition-opacity duration-150 group-hover:opacity-100"
+    />
+  </div>
+
+  <p class="mt-2 line-clamp-2 text-sm text-muted">
+    {project.description || '（暂无描述）'}
+  </p>
+
+  <div class="mt-auto flex items-center gap-4 pt-4 text-xs text-muted">
+    {
+      project.language && (
+        <span class="inline-flex items-center gap-1.5">
+          <span
+            class="h-2.5 w-2.5 rounded-full"
+            style={`background:${languageColor(project.language)}`}
+          />
+          {project.language}
+        </span>
+      )
+    }
+    <span class="inline-flex items-center gap-1">
+      <Icon name="star" size={13} />
+      {formatStars(project.stars)}
+    </span>
+  </div>
+</a>

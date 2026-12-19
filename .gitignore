@@ -1,0 +1,25 @@
+# 构建产物
+dist/
+.astro/
+
+# 依赖
+node_modules/
+
+# 环境变量（.env.example 是模板，可以提交）
+.env
+.env.local
+.env.production
+
+# 系统文件
+.DS_Store
+Thumbs.db
+
+# 本地工具 / Agent 数据（不属于站点）
+.mimosa/
+.video_agent/
+0)
+
+# 日志
+npm-debug.log*
+pnpm-debug.log*
+.env.deploy

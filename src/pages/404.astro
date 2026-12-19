@@ -1,0 +1,17 @@
+---
+/** 404：极简，一句话 + 返回首页 */
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout title="404" description="这里什么都没有。">
+  <div class="container-article flex flex-col items-center py-32 text-center sm:py-40">
+    <p class="animate-fade-up font-mono text-sm text-muted">404</p>
+    <h1 class="animate-fade-up delay-1 mt-3 text-3xl font-semibold tracking-tight">
+      这里什么都没有。
+    </h1>
+    <p class="animate-fade-up delay-2 mt-3 text-muted">
+      页面可能被移动或删除了，也可能地址打错了。
+    </p>
+    <a href="/" class="btn btn-primary animate-fade-up delay-3 mt-8">返回首页</a>
+  </div>
+</BaseLayout>

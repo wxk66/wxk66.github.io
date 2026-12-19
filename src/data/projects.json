@@ -1,0 +1,93 @@
+[
+  {
+    "name": "private-diary",
+    "description": "A fully offline, calendar-style private journal — PWA + Android APK. No account, no network, bilingual (中文 / English).",
+    "language": "HTML",
+    "stars": 12,
+    "url": "https://github.com/wxk66/private-diary",
+    "topics": [
+      "android",
+      "apk",
+      "i18n",
+      "journal",
+      "no-network",
+      "offline-first",
+      "privacy",
+      "pwa",
+      "vanilla-js",
+      "webview"
+    ]
+  },
+  {
+    "name": "clash-node-filter",
+    "description": "网络节点过滤工具：按关键字 / 正则批量筛选 Clash 订阅节点。",
+    "language": "Go",
+    "stars": 5,
+    "url": "https://github.com/wxk66/clash-node-filter",
+    "topics": []
+  },
+  {
+    "name": "BigCursor",
+    "description": "Shake the mouse to enlarge the Windows cursor; auto-restore when you stop.",
+    "language": "C#",
+    "stars": 1,
+    "url": "https://github.com/wxk66/BigCursor",
+    "topics": []
+  },
+  {
+    "name": "jingse-koutu",
+    "description": "按颜色删除图片背景的 Windows 桌面工具 | Windows desktop tool to erase image backgrounds by color",
+    "language": "Python",
+    "stars": 1,
+    "url": "https://github.com/wxk66/jingse-koutu",
+    "topics": []
+  },
+  {
+    "name": "lan-enhancer",
+    "description": "它把多人游戏界面里平平无奇的「局域网房间」列表，升级成像服务器列表一样显示延迟、玩家数和版本还能一键屏蔽垃圾房间列表",
+    "language": "Java",
+    "stars": 1,
+    "url": "https://github.com/wxk66/lan-enhancer",
+    "topics": []
+  },
+  {
+    "name": "mc-lan-scanner",
+    "description": "扫描局域网内开放的 Minecraft 联机房间，显示 MOTD 与协议版本。",
+    "language": "Python",
+    "stars": 1,
+    "url": "https://github.com/wxk66/mc-lan-scanner",
+    "topics": []
+  },
+  {
+    "name": "fluxdo",
+    "description": "一个 Linux.do 第三方客户端",
+    "language": "Dart",
+    "stars": 0,
+    "url": "https://github.com/wxk66/fluxdo",
+    "topics": []
+  },
+  {
+    "name": "key2magpie",
+    "description": "轻量 Tampermonkey 脚本：一键将 New API / Sub2API Key 导入 Magpie",
+    "language": "JavaScript",
+    "stars": 0,
+    "url": "https://github.com/wxk66/key2magpie",
+    "topics": []
+  },
+  {
+    "name": "ScreenDock",
+    "description": "浮屏：把浏览器窗口托管到扩展屏或屏幕之外，任务栏独立图标一键召回",
+    "language": "C#",
+    "stars": 0,
+    "url": "https://github.com/wxk66/ScreenDock",
+    "topics": []
+  },
+  {
+    "name": "wxk66.github.io",
+    "description": "",
+    "language": "HTML",
+    "stars": 0,
+    "url": "https://github.com/wxk66/wxk66.github.io",
+    "topics": []
+  }
+]

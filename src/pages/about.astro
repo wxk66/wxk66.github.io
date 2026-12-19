@@ -1,0 +1,92 @@
+---
+/** 关于页：自我介绍、技能标签云、学习时间线、联系方式 */
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Icon from '../components/Icon.astro';
+import { SITE, SKILLS, TIMELINE } from '../config/site';
+---
+
+<BaseLayout title="关于" description={`关于 ${SITE.name}：一名喜欢折腾的初中生，AI / 编程 / 科技爱好者。`}>
+  <div class="container-article py-16 sm:py-20">
+    <header class="animate-fade-up">
+      <h1 class="text-3xl font-semibold tracking-tight">关于我</h1>
+    </header>
+
+    <div class="prose animate-fade-up delay-1 mt-8">
+      <p>
+        我是 {SITE.name}，一名初中生，平时最大的爱好就是和电脑打交道：AI、编程、一切新奇的科技。
+        从第一次让屏幕上打出 <code>hello world</code> 到现在，陆陆续续写了几个自己每天都会用的小工具。
+      </p>
+      <p>
+        我相信「做出来」是最好的学习方式——学 Python 是为了写扫描器，学 PWA 是为了做日记本，
+        学 Rust 是想弄明白内存到底是怎么回事。这个站点就是把这些过程记录下来的地方：
+        项目放在<a href="/projects/">项目页</a>，思考放在<a href="/blog/">博客里</a>。
+      </p>
+      <p>
+        本站是一个纯静态站点，没有评论功能，没有访问追踪，也不会请求任何第三方接口——
+        和我的日记应用一样的原则：越简单，越长久。
+      </p>
+    </div>
+
+    <!-- 技能标签云：只靠字号区分熟练度，不做进度条 -->
+    <section class="reveal mt-14">
+      <h2 class="text-lg font-semibold tracking-tight">技能栈</h2>
+      <div class="mt-5 flex flex-wrap items-baseline gap-x-5 gap-y-2.5">
+        {
+          SKILLS.map((skill) => (
+            <span
+              class:list={[
+                'text-muted',
+                skill.level === 3 && 'text-base font-medium text-fg',
+                skill.level === 2 && 'text-[15px]',
+                skill.level === 1 && 'text-sm',
+              ]}
+            >
+              {skill.name}
+            </span>
+          ))
+        }
+      </div>
+    </section>
+
+    <!-- 时间线 -->
+    <section class="reveal mt-14">
+      <h2 class="text-lg font-semibold tracking-tight">编程这条路</h2>
+      <ol class="mt-6 space-y-8 border-l border-line pl-6">
+        {
+          TIMELINE.map((item) => (
+            <li class="relative">
+              <span class="absolute top-1.5 -left-[27px] h-2.5 w-2.5 rounded-full border border-line bg-bg" />
+              <p class="font-mono text-xs text-accent tabular-nums">{item.year}</p>
+              <h3 class="mt-1 font-semibold">{item.title}</h3>
+              <p class="mt-1 text-sm text-muted">{item.text}</p>
+            </li>
+          ))
+        }
+      </ol>
+    </section>
+
+    <!-- 联系方式 -->
+    <section class="reveal mt-14">
+      <h2 class="text-lg font-semibold tracking-tight">联系我</h2>
+      <div class="mt-5 flex flex-col items-start gap-3 text-sm">
+        <a
+          href={SITE.github}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="inline-flex items-center gap-2 hover:text-accent"
+        >
+          <Icon name="github" size={16} />
+          github.com/wxk66
+          <Icon name="arrow-up-right" size={13} class="text-muted" />
+        </a>
+        <a href={`mailto:${SITE.email}`} class="inline-flex items-center gap-2 hover:text-accent">
+          <Icon name="mail" size={16} />
+          {SITE.email}
+        </a>
+      </div>
+      <p class="mt-4 text-sm text-muted">
+        邮件一般一天内回复；项目相关问题直接在 GitHub 提 issue 就好。
+      </p>
+    </section>
+  </div>
+</BaseLayout>

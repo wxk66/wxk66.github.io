@@ -1,0 +1,70 @@
+---
+/** 博客列表：全部文章 + 按标签前端过滤 */
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PostCard from '../../components/PostCard.astro';
+
+const posts = (await getCollection('posts', ({ data }) => !data.draft)).sort(
+  (a, b) => b.data.date.valueOf() - a.data.date.valueOf()
+);
+
+/** 按出现次数排序的全部标签 */
+const tagCount = new Map<string, number>();
+for (const post of posts) {
+  for (const tag of post.data.tags) {
+    tagCount.set(tag, (tagCount.get(tag) ?? 0) + 1);
+  }
+}
+const tags = [...tagCount.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
+---
+
+<BaseLayout
+  title="博客"
+  description="写作、复盘与学习笔记：项目背后的思考、新语言学到的功课，以及折腾过程中的记录。"
+>
+  <div class="container-page py-16 sm:py-20">
+    <header class="animate-fade-up">
+      <h1 class="text-3xl font-semibold tracking-tight">博客</h1>
+      <p class="mt-3 text-muted">共 {posts.length} 篇。写项目复盘，也写学习笔记。</p>
+    </header>
+
+    <!-- 标签过滤（前端过滤，交互逻辑在 app.ts） -->
+    {
+      tags.length > 0 && (
+        <div
+          class="reveal mt-8 flex flex-wrap gap-2"
+          data-filter-bar
+          data-filter-target="tags"
+          data-filter-mode="includes"
+          role="group"
+          aria-label="按标签筛选文章"
+        >
+          {tags.map(([tag, count]) => (
+            <button
+              type="button"
+              class:list={['chip', 'is-active' as const]}
+              data-value={tag}
+            >
+              {tag}
+              <span class="ml-1 text-xs opacity-60">{count}</span>
+            </button>
+          ))}
+        </div>
+      )
+    }
+
+    <div class="reveal mt-6 divide-y divide-line" data-filter-items data-blog-list>
+      {
+        posts.map((post, i) => (
+          <div class="reveal" style={`--rd:${i * 50}ms`} data-tags={post.data.tags.join(',')}>
+            <PostCard post={post} variant="full" />
+          </div>
+        ))
+      }
+    </div>
+
+    <p data-filter-empty class="mt-10 hidden text-center text-sm text-muted">
+      这个标签下暂时没有文章。
+    </p>
+  </div>
+</BaseLayout>

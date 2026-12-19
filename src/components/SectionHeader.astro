@@ -1,0 +1,31 @@
+---
+/** 区块标题：左侧标题，右侧可选「查看全部 →」链接 */
+import Icon from './Icon.astro';
+
+interface Props {
+  title: string;
+  href?: string;
+  linkText?: string;
+}
+
+const { title, href, linkText = '查看全部' } = Astro.props;
+---
+
+<div class="mb-6 flex items-baseline justify-between gap-4">
+  <h2 class="text-lg font-semibold tracking-tight">{title}</h2>
+  {
+    href && (
+      <a
+        href={href}
+        class="group inline-flex shrink-0 items-center gap-1 text-sm text-muted hover:text-fg"
+      >
+        {linkText}
+        <Icon
+          name="arrow-right"
+          size={14}
+          class="transition-transform duration-150 group-hover:translate-x-0.5"
+        />
+      </a>
+    )
+  }
+</div>

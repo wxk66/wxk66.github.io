@@ -1,0 +1,63 @@
+---
+/** 固定顶部导航：半透明背景 + backdrop 模糊，当前页高亮 */
+import { NAV, SITE } from '../config/site';
+import Icon from './Icon.astro';
+
+const path = Astro.url.pathname;
+const isActive = (href: string) => (href === '/' ? path === '/' : path.startsWith(href));
+
+const linkClass = (active: boolean) =>
+  [
+    'rounded-md px-1.5 py-1 whitespace-nowrap sm:px-3 sm:py-1.5',
+    active ? 'font-medium text-fg' : 'text-muted hover:text-fg',
+  ];
+---
+
+<header class="fixed inset-x-0 top-0 z-40 border-b border-line bg-bg/75 backdrop-blur-md">
+  <div class="container-page flex h-14 items-center justify-between gap-3">
+    <a href="/" data-logo class="shrink-0 font-semibold tracking-tight select-none">
+      {SITE.name}<span class="text-accent">.</span>
+    </a>
+
+    <nav class="flex items-center text-sm" aria-label="主导航">
+      {
+        NAV.map((item) => (
+          <a
+            href={item.href}
+            aria-current={isActive(item.href) ? 'page' : undefined}
+            class:list={linkClass(isActive(item.href))}
+          >
+            {item.label}
+          </a>
+        ))
+      }
+    </nav>
+
+    <div class="flex shrink-0 items-center gap-1">
+      <button
+        type="button"
+        data-search-open
+        class="flex h-8 items-center gap-1.5 rounded-md px-2 text-muted hover:text-fg"
+        aria-label="搜索（Ctrl / Cmd + K）"
+        title="搜索（Ctrl / Cmd + K）"
+      >
+        <Icon name="search" size={16} />
+        <kbd class="hidden md:inline-flex">⌘K</kbd>
+      </button>
+
+      <button
+        type="button"
+        data-theme-toggle
+        class="flex h-8 w-8 items-center justify-center rounded-md text-muted hover:text-fg"
+        aria-label="切换深浅色模式"
+        title="切换深浅色模式"
+      >
+        <Icon name="sun" size={16} class="dark:hidden" />
+        <Icon name="moon" size={16} class="hidden dark:block" />
+      </button>
+    </div>
+  </div>
+</header>
+
+<!-- 占位：抵消固定导航的高度 -->
+<div class="h-14" aria-hidden="true"></div>

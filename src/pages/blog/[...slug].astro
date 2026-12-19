@@ -1,0 +1,85 @@
+---
+/** 文章详情页：Markdown 渲染 + 相邻文章导航 */
+import type { InferGetStaticPropsType } from 'astro';
+import { getCollection, render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { formatDate } from '../../utils/format';
+
+export async function getStaticPaths() {
+  const posts = (await getCollection('posts', ({ data }) => !data.draft)).sort(
+    (a, b) => b.data.date.valueOf() - a.data.date.valueOf()
+  );
+  return posts.map((post, i) => ({
+    params: { slug: post.id },
+    props: {
+      post,
+      prev: posts[i + 1] ?? null,
+      next: posts[i - 1] ?? null,
+    },
+  }));
+}
+
+type Props = InferGetStaticPropsType<typeof getStaticPaths>;
+
+const { post, prev, next } = Astro.props;
+const { Content } = await render(post);
+---
+
+<BaseLayout
+  title={post.data.title}
+  description={post.data.description}
+  publishedTime={post.data.date}
+>
+  <article class="container-article py-16 sm:py-20">
+    <header class="animate-fade-up">
+      <a href="/blog/" class="inline-flex items-center gap-1 text-sm text-muted hover:text-fg">
+        ← 博客
+      </a>
+      <h1 class="mt-4 text-3xl font-semibold leading-tight tracking-tight sm:text-4xl">
+        {post.data.title}
+      </h1>
+      <div class="mt-4 flex flex-wrap items-center gap-2.5 text-sm text-muted">
+        <time
+          datetime={post.data.date.toISOString()}
+          class="font-mono text-xs tabular-nums"
+        >
+          {formatDate(post.data.date)}
+        </time>
+        {
+          post.data.tags.map((tag) => (
+            <span class="rounded-full border border-line px-2.5 py-0.5 text-xs">{tag}</span>
+          ))
+        }
+      </div>
+    </header>
+
+    <hr class="mt-8 border-line" />
+
+    <div class="prose">
+      <Content />
+    </div>
+
+    <nav class="mt-14 border-t border-line pt-6 text-sm" aria-label="相邻文章">
+      <div class="flex flex-col gap-3 sm:flex-row sm:justify-between">
+        {
+          prev ? (
+            <a href={`/blog/${prev.id}/`} class="text-muted hover:text-fg">
+              ← {prev.data.title}
+            </a>
+          ) : (
+            <span class="opacity-50">已是最新一篇</span>
+          )
+        }
+        {
+          next ? (
+            <a href={`/blog/${next.id}/`} class="text-muted hover:text-fg sm:text-right">
+              {next.data.title} →
+            </a>
+          ) : (
+            <span class="opacity-50 sm:text-right">已是最后一篇</span>
+          )
+        }
+      </div>
+    </nav>
+  </article>
+</BaseLayout>

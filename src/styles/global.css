@@ -1,0 +1,443 @@
+@import 'tailwindcss';
+
+/*
+ * 深色模式由 html.dark 类驱动（BaseHead 内联脚本在渲染前设置，
+ * 默认跟随系统，手动切换后写入 localStorage），所以这里重定义 dark: 变体。
+ */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* ------------------------------------------------------------------ */
+/* 设计令牌：中性灰白 + 唯一点缀色（蓝），明暗两套 */
+/* ------------------------------------------------------------------ */
+:root {
+  color-scheme: light;
+  --bg: #ffffff;
+  --bg-soft: #f7f7f8;
+  --card: #ffffff;
+  --fg: #18181b;
+  --muted: #71717a;
+  --line: #e4e4e7;
+  --accent: #3b82f6;
+  --accent-contrast: #ffffff;
+}
+
+.dark {
+  color-scheme: dark;
+  --bg: #0a0a0b;
+  --bg-soft: #151517;
+  --card: #101013;
+  --fg: #ececee;
+  --muted: #9d9da6;
+  --line: #26262b;
+  --accent: #60a5fa;
+  --accent-contrast: #0a0a0b;
+}
+
+/* 让 Tailwind 工具类（bg-bg / text-fg / border-line …）直接引用上面的变量，
+   明暗切换只换变量值，不重复写样式 */
+@theme inline {
+  --color-bg: var(--bg);
+  --color-bg-soft: var(--bg-soft);
+  --color-card: var(--card);
+  --color-fg: var(--fg);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-accent: var(--accent);
+  --color-accent-contrast: var(--accent-contrast);
+
+  --font-sans: 'Inter Variable', ui-sans-serif, system-ui, -apple-system, 'Segoe UI',
+    Roboto, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans SC', sans-serif;
+  --font-mono: 'JetBrains Mono Variable', ui-monospace, SFMono-Regular, Menlo, Consolas,
+    'Liberation Mono', monospace;
+}
+
+/* ------------------------------------------------------------------ */
+/* 基础样式 */
+/* ------------------------------------------------------------------ */
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    @apply bg-bg font-sans text-fg;
+    line-height: 1.7;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  ::selection {
+    background: color-mix(in srgb, var(--accent) 18%, transparent);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  a,
+  button {
+    transition: color 150ms ease-out, opacity 150ms ease-out,
+      background-color 150ms ease-out, border-color 150ms ease-out;
+  }
+
+  /* 全局搜索弹窗打开时锁定背景滚动 */
+  html:has(dialog[open]) {
+    overflow: hidden;
+  }
+
+  dialog::backdrop {
+    background: rgba(0, 0, 0, 0.45);
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* 通用组件样式 */
+/* ------------------------------------------------------------------ */
+@layer components {
+  /* 列表页容器（最大 1100px） */
+  .container-page {
+    @apply mx-auto w-full max-w-[1100px] px-5 sm:px-8;
+  }
+
+  /* 文章页容器（内容宽 720px） */
+  .container-article {
+    @apply mx-auto w-full max-w-[760px] px-5;
+  }
+
+  /* 跳转链接（键盘用户跳过导航） */
+  .skip-link {
+    @apply sr-only;
+  }
+  .skip-link:focus {
+    @apply fixed top-4 left-4 z-50 not-sr-only rounded-lg bg-fg px-3 py-2 text-sm text-bg;
+  }
+
+  /* 主内容入场：淡入 + 上移 8px，250ms ease-out */
+  .animate-fade-up {
+    animation: fade-up 250ms ease-out both;
+  }
+  .delay-1 { animation-delay: 50ms; }
+  .delay-2 { animation-delay: 100ms; }
+  .delay-3 { animation-delay: 150ms; }
+  .delay-4 { animation-delay: 200ms; }
+  .delay-5 { animation-delay: 700ms; }
+
+  /* 滚动渐显：进入视口时由 app.ts 加 .in-view。
+     仅在 html.js（JS 可用）时隐藏初始状态，无 JS 环境内容始终可见；
+     --rd 用于同一组内的逐个错峰 */
+  .js .reveal {
+    opacity: 0;
+    transform: translateY(16px);
+    transition:
+      opacity 500ms ease-out var(--rd, 0ms),
+      transform 500ms ease-out var(--rd, 0ms);
+  }
+  .js .reveal.in-view {
+    opacity: 1;
+    transform: none;
+  }
+
+  /* 卡片：1px 细边框，hover 上浮 2px + 极淡阴影 */
+  .card {
+    @apply rounded-xl border border-line bg-card transition duration-150 ease-out;
+  }
+  .card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgb(0 0 0 / 0.05);
+  }
+  .dark .card:hover {
+    box-shadow: 0 6px 20px rgb(0 0 0 / 0.4);
+  }
+
+  /* 项目卡片鼠标聚光 + 轻微 3D 倾斜（--mx/--my 由 app.ts 更新） */
+  [data-tilt] {
+    will-change: transform;
+  }
+  [data-tilt]::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 300ms ease-out;
+    background: radial-gradient(
+      220px circle at var(--mx, 50%) var(--my, 50%),
+      color-mix(in srgb, var(--accent) 9%, transparent),
+      transparent 70%
+    );
+  }
+  [data-tilt]:hover::before {
+    opacity: 1;
+  }
+
+  /* 按钮 */
+  .btn {
+    @apply inline-flex items-center gap-2 rounded-lg border border-line px-4 py-2 text-sm font-medium;
+  }
+  .btn:hover {
+    @apply border-fg/25 bg-bg-soft;
+  }
+  .btn-primary {
+    @apply border-transparent bg-fg text-bg;
+  }
+  .btn-primary:hover {
+    @apply border-transparent bg-fg opacity-80;
+  }
+
+  /* 筛选小圆片（语言 / 标签过滤） */
+  .chip {
+    @apply inline-flex cursor-pointer items-center rounded-full border border-line px-3 py-1 text-sm text-muted;
+  }
+  .chip:hover {
+    @apply border-fg/25 text-fg;
+  }
+  .chip.is-active {
+    @apply border-accent/40 bg-accent/10 text-accent;
+  }
+
+  /* 键盘按键提示 */
+  kbd {
+    @apply rounded border border-line bg-bg-soft px-1.5 py-0.5 font-mono text-[11px] text-muted;
+  }
+
+  /* 轻提示（保存成功 / 模式切换等） */
+  .toast {
+    @apply fixed bottom-5 left-1/2 z-50 rounded-lg bg-fg px-4 py-2 text-sm text-bg shadow-lg;
+    translate: -50% 0;
+    animation: fade-up 250ms ease-out both;
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* 动效关键帧 */
+/* ------------------------------------------------------------------ */
+@keyframes fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Hero 主标题逐字入场：上浮 + 模糊消散（构建时拆字，--i 为序号） */
+.hero-char {
+  display: inline-block;
+  animation: char-in 600ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation-delay: calc(var(--i, 0) * 38ms + 120ms);
+}
+@keyframes char-in {
+  from {
+    opacity: 0;
+    transform: translateY(16px) scale(0.96);
+    filter: blur(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+    filter: blur(0);
+  }
+}
+
+/* Hero 鼠标追随微光：--gx/--gy 由 app.ts 在鼠标移动时更新 */
+.hero-glow {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 600ms ease-out;
+  background: radial-gradient(
+    560px circle at var(--gx, 50%) var(--gy, 35%),
+    color-mix(in srgb, var(--accent) 7%, transparent),
+    transparent 65%
+  );
+}
+[data-hero].glow-on .hero-glow {
+  opacity: 1;
+}
+
+/* 首页背景「弹幕」：从右侧匀速飘到左侧 */
+.danmaku-item {
+  position: absolute;
+  left: 100%;
+  white-space: nowrap;
+  font-size: 0.8rem;
+  color: var(--muted);
+  animation: danmaku linear infinite;
+  will-change: transform;
+}
+@keyframes danmaku {
+  to {
+    transform: translateX(calc(-100vw - 100%));
+  }
+}
+
+/* 打字机光标 */
+.type-caret {
+  display: inline-block;
+  width: 2px;
+  height: 1.05em;
+  margin-left: 3px;
+  vertical-align: -0.15em;
+  background: var(--accent);
+  animation: caret-blink 1s step-end infinite;
+}
+@keyframes caret-blink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0; }
+}
+
+/* 所有动画尊重系统的「减少动态效果」设置 */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+  html {
+    scroll-behavior: auto;
+  }
+  .danmaku-item {
+    display: none;
+  }
+  .hero-glow {
+    display: none;
+  }
+  /* 渐显元素直接可见，不依赖滚动观察 */
+  .js .reveal {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* 代码块（Shiki 双主题：按 html.dark 取对应 CSS 变量） */
+/* ------------------------------------------------------------------ */
+.astro-code {
+  @apply overflow-x-auto rounded-xl border border-line p-4 font-mono text-[13.5px] leading-relaxed;
+  color: var(--shiki-light);
+  background-color: var(--shiki-light-bg);
+  font-style: var(--shiki-light-font-style);
+  font-weight: var(--shiki-light-font-weight);
+  text-decoration: var(--shiki-light-text-decoration);
+}
+.astro-code span {
+  color: var(--shiki-light);
+  font-style: var(--shiki-light-font-style);
+  font-weight: var(--shiki-light-font-weight);
+  text-decoration: var(--shiki-light-text-decoration);
+}
+.dark .astro-code {
+  color: var(--shiki-dark);
+  background-color: var(--shiki-dark-bg);
+  font-style: var(--shiki-dark-font-style);
+  font-weight: var(--shiki-dark-font-weight);
+  text-decoration: var(--shiki-dark-text-decoration);
+}
+.dark .astro-code span {
+  color: var(--shiki-dark);
+  font-style: var(--shiki-dark-font-style);
+  font-weight: var(--shiki-dark-font-weight);
+  text-decoration: var(--shiki-dark-text-decoration);
+}
+
+/* 代码块外层：为复制按钮提供定位锚点 */
+.code-block-wrap {
+  position: relative;
+}
+.code-copy-btn {
+  position: absolute;
+  top: 0.5rem;
+  right: 0.5rem;
+  @apply rounded-md border border-line bg-bg/80 px-2 py-1 font-sans text-xs text-muted opacity-0 backdrop-blur;
+  transition: opacity 150ms ease-out, color 150ms ease-out;
+}
+.code-block-wrap:hover .code-copy-btn,
+.code-copy-btn:focus-visible,
+.code-copy-btn.is-copied {
+  opacity: 1;
+}
+.code-copy-btn:hover {
+  color: var(--fg);
+}
+.code-copy-btn.is-copied {
+  color: var(--accent);
+}
+@media (hover: none) {
+  .code-copy-btn {
+    opacity: 0.75;
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* 正文排版（文章页 .prose） */
+/* ------------------------------------------------------------------ */
+.prose {
+  font-size: 1rem;
+}
+.prose h2 {
+  @apply mt-10 mb-4 text-xl font-semibold tracking-tight;
+}
+.prose h3 {
+  @apply mt-8 mb-3 text-lg font-semibold tracking-tight;
+}
+.prose p {
+  @apply my-4;
+}
+.prose ul {
+  @apply my-4 list-disc space-y-1.5 pl-6;
+}
+.prose ol {
+  @apply my-4 list-decimal space-y-1.5 pl-6;
+}
+.prose li::marker {
+  color: var(--muted);
+}
+.prose blockquote {
+  @apply my-5 border-l-2 border-line pl-4 text-muted;
+}
+.prose img {
+  @apply my-6 rounded-lg border border-line;
+}
+.prose hr {
+  @apply my-8 border-line;
+}
+.prose table {
+  @apply my-6 w-full border-collapse text-sm;
+}
+.prose th,
+.prose td {
+  @apply border-b border-line py-2 pr-4 text-left align-top;
+}
+.prose th {
+  @apply font-semibold;
+}
+
+/* 行内代码 */
+.prose :not(pre) > code {
+  @apply rounded-md bg-bg-soft px-1.5 py-0.5 font-mono text-[0.875em];
+}
+
+/* 正文中的链接：点缀色，hover 出现下划线 */
+.prose a {
+  color: var(--accent);
+}
+.prose a:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* 代码块之间的间距（Shiki 生成 .astro-code） */
+.prose .astro-code {
+  @apply my-5;
+}
+
+/* 草稿箱预览里的代码块（marked 输出的普通 pre，无 Shiki） */
+.prose pre:not(.astro-code) {
+  @apply my-5 overflow-x-auto rounded-xl border border-line bg-bg-soft p-4 font-mono text-[13.5px] leading-relaxed;
+}

@@ -1,0 +1,81 @@
+---
+/**
+ * <head> 内的全部内容：SEO meta、Open Graph、favicon、RSS、
+ * 主题初始化内联脚本（渲染前执行，避免深色模式闪烁）以及 View Transitions。
+ */
+import { SITE } from '../config/site';
+import { ClientRouter } from 'astro:transitions';
+
+interface Props {
+  title?: string;
+  description?: string;
+  /** 文章发布时间：存在时 og:type 为 article */
+  publishedTime?: Date;
+}
+
+const { title, description = SITE.description, publishedTime } = Astro.props;
+const fullTitle = title ? `${title} · ${SITE.name}` : SITE.title;
+const canonical = Astro.site
+  ? new URL(Astro.url.pathname, Astro.site).href
+  : Astro.url.href;
+const ogType = publishedTime ? 'article' : 'website';
+---
+
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>{fullTitle}</title>
+<meta name="description" content={description} />
+<meta name="author" content={SITE.name} />
+<meta name="generator" content={Astro.generator} />
+<link rel="canonical" href={canonical} />
+<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+<link rel="alternate" type="application/rss+xml" title={SITE.title} href="/rss.xml" />
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#ffffff" />
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0a0a0b" />
+
+<!-- 深色模式：首屏渲染前同步（默认跟随系统，手动切换后记忆在 localStorage） -->
+<script is:inline>
+  (function () {
+    // 标记 JS 可用：滚动渐显（.reveal）只在该标记下隐藏元素，无 JS 时内容始终可见
+    document.documentElement.classList.add('js');
+    var apply = function () {
+      document.documentElement.classList.add('js');
+      var pref = null;
+      try {
+        pref = localStorage.getItem('theme');
+      } catch (e) {
+        /* 隐私模式下 localStorage 可能不可用 */
+      }
+      var dark =
+        pref === 'dark' ||
+        (pref !== 'light' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+      document.documentElement.classList.toggle('dark', dark);
+    };
+    apply();
+    // View Transitions 切换页面后重新应用（新文档的 html 不带用户偏好）
+    document.addEventListener('astro:after-swap', apply);
+    // 未手动设置时，跟随系统实时切换
+    window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', apply);
+  })();
+</script>
+
+<!-- Open Graph / Twitter -->
+<meta property="og:site_name" content={SITE.name} />
+<meta property="og:type" content={ogType} />
+<meta property="og:title" content={fullTitle} />
+<meta property="og:description" content={description} />
+<meta property="og:url" content={canonical} />
+<meta property="og:locale" content="zh_CN" />
+{publishedTime && <meta property="article:published_time" content={publishedTime.toISOString()} />}
+<meta name="twitter:card" content="summary" />
+<meta name="twitter:title" content={fullTitle} />
+<meta name="twitter:description" content={description} />
+
+<!--
+  访问统计接口位置（默认不启用）。
+  如需接入 Umami：自建或使用 umami.is，取消下面注释并替换域名与 website-id。
+  Umami 无 Cookie、不追踪个人身份，与「不引入第三方运行时请求」的原则冲突最小。
+<script is:inline defer src="https://你的-umami-域名/script.js" data-website-id="你的-website-id"></script>
+-->
+
+<ClientRouter />

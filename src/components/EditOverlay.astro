@@ -1,0 +1,191 @@
+---
+/**
+ * 彩蛋「本地草稿箱」的全部界面：
+ * 1. 右下角悬浮按钮（解锁后显示）
+ * 2. 口令输入小弹窗（连点 logo 5 次触发，逻辑在 app.ts）
+ * 3. 草稿箱主弹窗：左侧文章列表，右侧编辑器（编辑 / 预览）
+ *
+ * 交互逻辑在 src/scripts/editor.ts（按需加载），这里只有结构。
+ */
+import Icon from './Icon.astro';
+import { SITE } from '../config/site';
+---
+
+<!-- 解锁后出现的悬浮入口 -->
+<button
+  type="button"
+  id="edit-fab"
+  class="fixed right-5 bottom-5 z-40 hidden items-center gap-2 rounded-full border border-line bg-card px-4 py-2.5 text-sm font-medium shadow-lg hover:border-accent/40"
+>
+  <Icon name="pen" size={15} />
+  草稿箱
+</button>
+
+<!-- 口令弹窗 -->
+<dialog
+  id="edit-passcode"
+  data-passcode={SITE.editPasscode}
+  class="mx-auto mt-[24vh] w-[min(92vw,360px)] rounded-xl border border-line bg-card p-0 text-fg"
+>
+  <div class="p-5">
+    <p class="font-semibold tracking-tight">进入编辑模式</p>
+    <p class="mt-1 text-xs text-muted">输入口令，启用只存在于这台浏览器里的草稿箱。</p>
+    <input
+      type="password"
+      data-passcode-input
+      placeholder="口令"
+      autocomplete="off"
+      aria-label="编辑模式口令"
+      class="mt-4 h-10 w-full rounded-lg border border-line bg-bg px-3 font-mono text-sm outline-none focus:border-accent"
+    />
+    <p data-passcode-error class="mt-2 hidden text-xs text-red-500">口令不正确。</p>
+    <div class="mt-4 flex justify-end gap-2">
+      <button type="button" data-passcode-cancel class="btn px-3 py-1.5 text-xs">取消</button>
+      <button type="button" data-passcode-submit class="btn btn-primary px-3 py-1.5 text-xs">
+        确认
+      </button>
+    </div>
+  </div>
+</dialog>
+
+<!-- 草稿箱主弹窗 -->
+<dialog
+  id="edit-overlay"
+  class="mx-auto h-[min(88vh,720px)] w-[min(94vw,960px)] rounded-xl border border-line bg-card p-0 text-fg"
+>
+  <div class="flex h-full flex-col">
+    <header class="flex items-center gap-3 border-b border-line px-4 py-3">
+      <p class="font-semibold tracking-tight">草稿箱</p>
+      <span class="hidden text-xs text-muted lg:inline">
+        草稿仅保存在此浏览器 · 导出 .md 提交到仓库后正式发布
+      </span>
+      <div class="ml-auto flex items-center gap-3">
+        <button
+          type="button"
+          data-edit-exit
+          class="text-xs text-muted hover:text-fg">退出编辑模式</button
+        >
+        <button
+          type="button"
+          data-edit-close
+          class="flex h-8 w-8 items-center justify-center rounded-md text-muted hover:text-fg"
+          aria-label="关闭草稿箱"
+        >
+          <Icon name="x" size={16} />
+        </button>
+      </div>
+    </header>
+
+    <div class="grid flex-1 overflow-hidden md:grid-cols-[280px_1fr]">
+      <!-- 左侧：文章列表 -->
+      <aside class="edit-pane-list flex flex-col overflow-hidden border-b border-line md:border-b-0 md:border-r">
+        <div class="flex items-center gap-2 px-3 py-2.5">
+          <button type="button" data-edit-new class="btn btn-primary flex-1 justify-center px-3 py-1.5 text-xs">
+            <Icon name="plus" size={14} />
+            新建文章
+          </button>
+          <button
+            type="button"
+            data-edit-backup
+            title="备份全部草稿（JSON）"
+            class="flex h-8 w-8 items-center justify-center rounded-lg border border-line text-muted hover:text-fg"
+          >
+            <Icon name="download" size={14} />
+          </button>
+          <button
+            type="button"
+            data-edit-import
+            title="导入备份"
+            class="flex h-8 w-8 items-center justify-center rounded-lg border border-line text-muted hover:text-fg"
+          >
+            <Icon name="upload" size={14} />
+          </button>
+          <input type="file" accept="application/json,.json" data-edit-import-file class="hidden" />
+        </div>
+        <div data-edit-list class="flex-1 space-y-1 overflow-y-auto px-2 pb-3"></div>
+      </aside>
+
+      <!-- 右侧：编辑器 -->
+      <section class="edit-pane-editor flex flex-col overflow-hidden max-md:hidden">
+        <div data-edit-empty class="flex flex-1 items-center justify-center p-8 text-center text-sm text-muted">
+          从左侧选择一篇文章，或新建一篇。
+        </div>
+
+        <form data-edit-form class="hidden h-full flex-col gap-3 p-4" novalidate>
+          <div class="flex items-center gap-2">
+            <button type="button" data-edit-back class="btn px-2.5 py-1.5 text-xs md:hidden">← 列表</button>
+
+            <div class="flex rounded-lg border border-line p-0.5 text-xs">
+              <button type="button" data-tab-write class="rounded-md px-3 py-1">编辑</button>
+              <button type="button" data-tab-preview class="rounded-md px-3 py-1">预览</button>
+            </div>
+
+            <div class="ml-auto flex items-center gap-2">
+              <button
+                type="button"
+                data-edit-reset
+                title="放弃本地修改，还原为线上版本"
+                class="hidden h-8 w-8 items-center justify-center rounded-lg border border-line text-muted hover:text-fg"
+              >
+                <Icon name="rotate" size={14} />
+              </button>
+              <button
+                type="button"
+                data-edit-delete
+                title="删除这篇草稿"
+                class="hidden h-8 w-8 items-center justify-center rounded-lg border border-line text-muted hover:border-red-500/50 hover:text-red-500"
+              >
+                <Icon name="trash" size={14} />
+              </button>
+              <button type="button" data-edit-export class="btn px-3 py-1.5 text-xs">
+                <Icon name="download" size={14} />
+                导出 .md
+              </button>
+              <button type="submit" class="btn btn-primary px-3 py-1.5 text-xs">保存草稿</button>
+            </div>
+          </div>
+
+          <input
+            data-f-title
+            placeholder="文章标题"
+            class="h-10 w-full rounded-lg border border-line bg-bg px-3 text-sm font-semibold outline-none focus:border-accent"
+          />
+          <div class="grid grid-cols-2 gap-2 sm:grid-cols-[1fr_150px_1fr]">
+            <input
+              data-f-slug
+              placeholder="slug（URL 名，如 my-post）"
+              class="h-9 w-full rounded-lg border border-line bg-bg px-3 font-mono text-xs outline-none focus:border-accent"
+            />
+            <input
+              data-f-date
+              type="date"
+              class="h-9 w-full rounded-lg border border-line bg-bg px-3 font-mono text-xs outline-none focus:border-accent"
+            />
+            <input
+              data-f-tags
+              placeholder="标签，逗号分隔"
+              class="col-span-2 h-9 w-full rounded-lg border border-line bg-bg px-3 text-xs outline-none focus:border-accent sm:col-span-1"
+            />
+          </div>
+          <textarea
+            data-f-description
+            rows="2"
+            placeholder="摘要：显示在列表、搜索结果与 RSS 里"
+            class="w-full resize-none rounded-lg border border-line bg-bg px-3 py-2 text-sm outline-none focus:border-accent"
+          ></textarea>
+
+          <textarea
+            data-f-body
+            spellcheck="false"
+            placeholder="# 正文（Markdown）"
+            class="min-h-0 w-full flex-1 resize-none rounded-lg border border-line bg-bg px-3 py-2.5 font-mono text-[13px] leading-relaxed outline-none focus:border-accent"
+          ></textarea>
+          <div
+            data-edit-preview
+            class="prose hidden min-h-0 flex-1 overflow-y-auto rounded-lg border border-line px-4 py-3"
+          ></div>
+        </form>
+      </section>
+    </div>
+  </div>
+</dialog>

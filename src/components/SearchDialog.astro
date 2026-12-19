@@ -1,0 +1,35 @@
+---
+/**
+ * 全局搜索弹窗（Ctrl / Cmd + K）。
+ * 仅结构：数据抓取、过滤与键盘导航逻辑在 src/scripts/app.ts。
+ * 搜索索引来自构建时生成的 /search-index.json，无任何运行时外部请求。
+ */
+import Icon from './Icon.astro';
+---
+
+<dialog
+  id="search-dialog"
+  class="mx-auto mt-[12vh] w-[min(92vw,560px)] rounded-xl border border-line bg-card p-0 text-fg"
+>
+  <div class="flex items-center gap-2.5 border-b border-line px-4">
+    <Icon name="search" size={16} class="shrink-0 text-muted" />
+    <input
+      data-search-input
+      type="text"
+      placeholder="搜索文章、标签与项目…"
+      autocomplete="off"
+      spellcheck="false"
+      class="h-12 w-full bg-transparent text-sm outline-none placeholder:text-muted"
+      aria-label="搜索文章、标签与项目"
+    />
+    <kbd>Esc</kbd>
+  </div>
+
+  <div data-search-results class="max-h-[60vh] overflow-y-auto p-2"></div>
+
+  <div class="flex items-center gap-4 border-t border-line px-4 py-2 text-xs text-muted">
+    <span class="flex items-center gap-1"><kbd>↑</kbd><kbd>↓</kbd> 选择</span>
+    <span class="flex items-center gap-1"><kbd>↵</kbd> 打开</span>
+    <span class="ml-auto hidden sm:inline">索引来自本站构建产物</span>
+  </div>
+</dialog>

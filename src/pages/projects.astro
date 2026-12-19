@@ -1,0 +1,55 @@
+---
+/** 项目页：全部项目网格 + 按语言前端过滤（无需请求任何外部数据） */
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ProjectCard from '../components/ProjectCard.astro';
+import { LANGUAGE_GROUPS, languageGroup } from '../types';
+import { projects } from '../utils/projects';
+
+const sorted = [...projects].sort((a, b) => b.stars - a.stars);
+---
+
+<BaseLayout
+  title="项目"
+  description="wxk66 的全部开源项目：Python、Go、Java、Rust、Flutter 等语言写的实用小工具与应用。"
+>
+  <div class="container-page py-16 sm:py-20">
+    <header class="animate-fade-up">
+      <h1 class="text-3xl font-semibold tracking-tight">项目</h1>
+      <p class="mt-3 text-muted">
+        共 {sorted.length} 个开源项目。数据在构建时同步，Star 数以此为准。
+      </p>
+    </header>
+
+    <!-- 语言过滤（前端过滤，交互逻辑在 app.ts） -->
+    <div
+      class="reveal mt-8 flex flex-wrap gap-2"
+      data-filter-bar
+      data-filter-target="language"
+      data-filter-mode="exact"
+      role="group"
+      aria-label="按语言筛选项目"
+    >
+      {
+        LANGUAGE_GROUPS.map((group) => (
+          <button type="button" class:list={['chip', group === '全部' && 'is-active']} data-value={group}>
+            {group}
+          </button>
+        ))
+      }
+    </div>
+
+    <div class="reveal mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3" data-filter-items>
+      {
+        sorted.map((project, i) => (
+          <div class="reveal" style={`--rd:${i * 50}ms`} data-language={languageGroup(project.language)}>
+            <ProjectCard project={project} />
+          </div>
+        ))
+      }
+    </div>
+
+    <p data-filter-empty class="mt-10 hidden text-center text-sm text-muted">
+      该分组下暂时没有项目。
+    </p>
+  </div>
+</BaseLayout>

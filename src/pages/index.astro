@@ -1,0 +1,106 @@
+---
+/** 首页：Hero（逐字入场 + 打字机 + 弹幕 + 鼠标微光）→ 精选项目 → 最新文章 */
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Danmaku from '../components/Danmaku.astro';
+import Icon from '../components/Icon.astro';
+import PostCard from '../components/PostCard.astro';
+import ProjectCard from '../components/ProjectCard.astro';
+import SectionHeader from '../components/SectionHeader.astro';
+import { SITE, TYPEWRITER_PHRASES } from '../config/site';
+import { getFeaturedProjects } from '../utils/projects';
+
+const featured = getFeaturedProjects(4);
+const latestPosts = (await getCollection('posts', ({ data }) => !data.draft))
+  .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf())
+  .slice(0, 3);
+
+/**
+ * 把标题拆成「字符 + 尾随标点」的 token。
+ * 逐字 span 会让浏览器丢失中文避头尾规则（句号可能被换到行首），
+ * 所以标点要和前一个字符绑在同一个 span 里。
+ */
+function splitTitle(title: string): string[] {
+  const tokens: string[] = [];
+  for (const char of title) {
+    if (tokens.length > 0 && /[，。、；：！？…—）】》」』"']/.test(char)) {
+      tokens[tokens.length - 1] += char;
+    } else {
+      tokens.push(char);
+    }
+  }
+  return tokens;
+}
+const heroTokens = splitTitle(SITE.heroTitle);
+---
+
+<BaseLayout>
+  <!-- Hero：鼠标微光 + 弹幕背景 + 逐字入场 + 打字机 -->
+  <section class="relative overflow-hidden" data-hero>
+    <div class="hero-glow" aria-hidden="true"></div>
+    <Danmaku />
+    <div class="container-page relative py-24 sm:py-32">
+      <p class="animate-fade-up text-sm text-muted">你好，我是 {SITE.name}</p>
+
+      <!-- 逐字入场：构建时拆字，aria-label 保证读屏可读 -->
+      <h1
+        class="mt-3 max-w-2xl text-4xl font-semibold leading-tight tracking-tight sm:text-5xl"
+        aria-label={SITE.heroTitle}
+      >
+        {heroTokens.map((token, i) => (
+          <span class="hero-char" aria-hidden="true" style={`--i:${i}`}>
+            {token === ' ' ? '\u00A0' : token}
+          </span>
+        ))}
+      </h1>
+
+      <p class="animate-fade-up delay-3 mt-5 min-h-7 text-lg text-muted">
+        <span id="typewriter" data-phrases={JSON.stringify(TYPEWRITER_PHRASES)} aria-hidden="true"
+        ></span><span class="type-caret" aria-hidden="true"></span>
+        <span class="sr-only">{TYPEWRITER_PHRASES[0]}</span>
+      </p>
+
+      <div class="animate-fade-up delay-5 mt-9 flex flex-wrap gap-3">
+        <a href="/projects/" class="btn btn-primary group">
+          看看项目
+          <Icon
+            name="arrow-right"
+            size={15}
+            class="transition-transform duration-150 group-hover:translate-x-0.5"
+          />
+        </a>
+        <a href="/about/" class="btn">关于我</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- 精选项目 -->
+  <section class="border-t border-line">
+    <div class="container-page py-16 sm:py-20">
+      <div class="reveal">
+        <SectionHeader title="精选项目" href="/projects/" linkText="全部项目" />
+      </div>
+      <div class="grid gap-4 sm:grid-cols-2">
+        {
+          featured.map((project, i) => (
+            <div class="reveal" style={`--rd:${i * 70}ms`}>
+              <ProjectCard project={project} />
+            </div>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- 最新文章 -->
+  <section class="border-t border-line">
+    <div class="container-page py-16 sm:py-20">
+      <div class="reveal">
+        <SectionHeader title="最新文章" href="/blog/" />
+      </div>
+      <div class="reveal divide-y divide-line" style="--rd:70ms">
+        {latestPosts.map((post) => <PostCard post={post} variant="compact" />)}
+      </div>
+    </div>
+  </section>
+</BaseLayout>

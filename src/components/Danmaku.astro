@@ -1,0 +1,29 @@
+---
+/**
+ * 首页背景「弹幕」：励志短句从右往左匀速飘过。
+ * 每条的泳道、时长、延迟都在构建时确定，前端零 JS；
+ * prefers-reduced-motion 时整体隐藏（见 global.css）。
+ */
+import { DANMAKU_PHRASES } from '../config/site';
+
+const items = DANMAKU_PHRASES.map((text, i) => ({
+  text,
+  top: 8 + ((i * 37) % 84), // 伪随机泳道：8% ~ 92%
+  duration: 26 + ((i * 7) % 18), // 26s ~ 43s
+  delay: -(i * 5.7), // 负延迟：打开页面时已经在半路上，不齐刷刷出发
+  opacity: 0.25 + ((i * 13) % 20) / 100, // 0.25 ~ 0.44，低调但可感知
+}));
+---
+
+<div class="pointer-events-none absolute inset-0 overflow-hidden select-none" aria-hidden="true">
+  {
+    items.map((it) => (
+      <span
+        class="danmaku-item"
+        style={`top:${it.top}%;animation-duration:${it.duration}s;animation-delay:${it.delay}s;opacity:${it.opacity}`}
+      >
+        {it.text}
+      </span>
+    ))
+  }
+</div>
