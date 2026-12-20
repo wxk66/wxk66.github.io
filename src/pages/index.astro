@@ -8,12 +8,13 @@ import PostCard from '../components/PostCard.astro';
 import ProjectCard from '../components/ProjectCard.astro';
 import SectionHeader from '../components/SectionHeader.astro';
 import { SITE, TYPEWRITER_PHRASES } from '../config/site';
-import { getFeaturedProjects } from '../utils/projects';
+import { getFeaturedProjects, languageCount, projects, totalStars } from '../utils/projects';
 
-const featured = getFeaturedProjects(4);
-const latestPosts = (await getCollection('posts', ({ data }) => !data.draft))
-  .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf())
-  .slice(0, 3);
+const featured = getFeaturedProjects(6);
+const allPosts = (await getCollection('posts', ({ data }) => !data.draft)).sort(
+  (a, b) => b.data.date.valueOf() - a.data.date.valueOf()
+);
+const latestPosts = allPosts.slice(0, 3);
 
 /**
  * 把标题拆成「字符 + 尾随标点」的 token。
@@ -71,6 +72,47 @@ const heroTokens = splitTitle(SITE.heroTitle);
         </a>
         <a href="/about/" class="btn">关于我</a>
       </div>
+
+      <!-- 战绩条：数字滚动入场；Star 总数在 Cloudflare 上由 /api/stars 实时刷新，点它有星星雨 -->
+      <dl
+        class="animate-fade-up delay-5 mt-12 grid max-w-lg grid-cols-4 gap-4"
+        data-stats
+      >
+        <div>
+          <dd>
+            <button
+              type="button"
+              class="cursor-pointer text-2xl font-semibold tabular-nums hover:text-accent"
+              data-star-rain
+              title="点我试试"
+            >
+              <span data-count={totalStars} data-live-stars>{totalStars}</span>
+            </button>
+          </dd>
+          <dt class="mt-1 text-xs text-muted">收获的 Star</dt>
+        </div>
+        <div>
+          <dd class="text-2xl font-semibold tabular-nums">
+            <span data-count={projects.length}>{projects.length}</span>
+          </dd>
+          <dt class="mt-1 text-xs text-muted">开源项目</dt>
+        </div>
+        <div>
+          <dd class="text-2xl font-semibold tabular-nums">
+            <span data-count={languageCount}>{languageCount}</span>
+          </dd>
+          <dt class="mt-1 text-xs text-muted">用过的语言</dt>
+        </div>
+        <div>
+          <dd class="text-2xl font-semibold tabular-nums">
+            <span data-count={allPosts.length}>{allPosts.length}</span>
+          </dd>
+          <dt class="mt-1 text-xs text-muted">篇文章</dt>
+        </div>
+      </dl>
+      <p class="mt-3 text-xs text-muted" data-live-stars-note hidden>
+        Star 数由 Cloudflare 后端接口实时数出来的。
+      </p>
     </div>
   </section>
 
@@ -92,6 +134,23 @@ const heroTokens = splitTitle(SITE.heroTitle);
     </div>
   </section>
 
+  <!-- 后端小实验：Cloudflare Pages Functions 接口，静态托管时自动降级 -->
+  <section class="border-t border-line">
+    <div class="container-page py-10">
+      <div class="reveal card flex flex-col gap-2 p-5 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <h2 class="font-semibold tracking-tight">后端小实验</h2>
+          <p class="mt-1 text-sm text-muted" data-api-now>
+            正在问服务器现在几点……
+          </p>
+        </div>
+        <code class="shrink-0 rounded-lg border border-line px-3 py-1.5 font-mono text-xs text-muted">
+          GET /api/now
+        </code>
+      </div>
+    </div>
+  </section>
+
   <!-- 最新文章 -->
   <section class="border-t border-line">
     <div class="container-page py-16 sm:py-20">
@@ -104,3 +163,70 @@ const heroTokens = splitTitle(SITE.heroTitle);
     </div>
   </section>
 </BaseLayout>
+
+<script>
+  // 战绩条数字滚动 + Star 雨彩蛋 + 后端接口探活。
+  // View Transitions 下用 astro:page-load 重新绑定；无 JS 时数字直接显示终值。
+  function initHome() {
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    document.querySelectorAll<HTMLElement>('[data-count]').forEach((el) => {
+      const target = Number(el.dataset.count || 0);
+      if (reduceMotion || target === 0) return;
+      const start = performance.now();
+      const tick = (now: number) => {
+        const t = Math.min(1, (now - start) / 900);
+        el.textContent = String(Math.round(target * (1 - Math.pow(1 - t, 3))));
+        if (t < 1) requestAnimationFrame(tick);
+      };
+      requestAnimationFrame(tick);
+    });
+
+    // 点 Star 总数：下一场星星雨
+    document.querySelector('[data-star-rain]')?.addEventListener('click', (event) => {
+      if (reduceMotion) return;
+      const { clientX: x, clientY: y } = event as MouseEvent;
+      for (let i = 0; i < 24; i++) {
+        const star = document.createElement('span');
+        star.textContent = '★';
+        star.style.cssText = `position:fixed;left:${x}px;top:${y}px;z-index:60;pointer-events:none;color:var(--accent);font-size:${10 + Math.random() * 14}px;transition:all ${700 + Math.random() * 600}ms ease-out;`;
+        document.body.appendChild(star);
+        requestAnimationFrame(() => {
+          star.style.transform = `translate(${(Math.random() - 0.5) * 260}px, ${60 + Math.random() * 180}px) rotate(${Math.random() * 360}deg)`;
+          star.style.opacity = '0';
+        });
+        setTimeout(() => star.remove(), 1400);
+      }
+    });
+
+    // 后端接口：Cloudflare Pages Functions 实时数 Star；静态托管（如 GitHub Pages）时静默降级
+    fetch('/api/stars')
+      .then((r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))))
+      .then((data: { total?: number }) => {
+        if (typeof data.total !== 'number') return;
+        const el = document.querySelector<HTMLElement>('[data-live-stars]');
+        if (el) {
+          el.dataset.count = String(data.total);
+          el.textContent = String(data.total);
+        }
+        document.querySelector('[data-live-stars-note]')?.removeAttribute('hidden');
+      })
+      .catch(() => {});
+
+    const nowEl = document.querySelector('[data-api-now]');
+    if (nowEl) {
+      fetch('/api/now')
+        .then((r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))))
+        .then((data: { message?: string; colo?: string }) => {
+          nowEl.textContent =
+            data.message +
+            (data.colo ? `（由 Cloudflare ${data.colo} 节点回答）` : '');
+        })
+        .catch(() => {
+          nowEl.textContent =
+            '当前是纯静态托管模式，后端接口没上线——把本站部署到 Cloudflare Pages 后它就会活过来。';
+        });
+    }
+  }
+  document.addEventListener('astro:page-load', initHome);
+</script>

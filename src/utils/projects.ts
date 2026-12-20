@@ -31,3 +31,11 @@ export function formatStars(n: number): string {
   }
   return String(n);
 }
+
+/** 全部项目 Star 总数（构建时数据；Cloudflare 上还会用 /api/stars 实时刷新） */
+export const totalStars = projects.reduce((sum, p) => sum + p.stars, 0);
+
+/** 项目里出现过的主语言种数 */
+export const languageCount = new Set(
+  projects.map((p) => p.language).filter(Boolean)
+).size;

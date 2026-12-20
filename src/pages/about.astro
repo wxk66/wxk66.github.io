@@ -22,7 +22,7 @@ import { SITE, SKILLS, TIMELINE } from '../config/site';
         项目放在<a href="/projects/">项目页</a>，思考放在<a href="/blog/">博客里</a>。
       </p>
       <p>
-        本站是一个纯静态站点，没有评论功能，没有访问追踪，也不会请求任何第三方接口——
+        本站跑在 Cloudflare Pages 上：页面是静态的，没有访问追踪；后端只有几个小接口：实时数 Star、留言板和访问计数。
         和我的日记应用一样的原则：越简单，越长久。
       </p>
     </div>
@@ -79,10 +79,17 @@ import { SITE, SKILLS, TIMELINE } from '../config/site';
           github.com/wxk66
           <Icon name="arrow-up-right" size={13} class="text-muted" />
         </a>
-        <a href={`mailto:${SITE.email}`} class="inline-flex items-center gap-2 hover:text-accent">
-          <Icon name="mail" size={16} />
-          {SITE.email}
-        </a>
+        {
+          SITE.email && (
+            <a
+              href={`mailto:${SITE.email}`}
+              class="inline-flex items-center gap-2 hover:text-accent"
+            >
+              <Icon name="mail" size={16} />
+              {SITE.email}
+            </a>
+          )
+        }
       </div>
       <p class="mt-4 text-sm text-muted">
         邮件一般一天内回复；项目相关问题直接在 GitHub 提 issue 就好。

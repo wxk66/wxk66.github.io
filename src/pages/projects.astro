@@ -3,7 +3,7 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import ProjectCard from '../components/ProjectCard.astro';
 import { LANGUAGE_GROUPS, languageGroup } from '../types';
-import { projects } from '../utils/projects';
+import { projects, totalStars } from '../utils/projects';
 
 const sorted = [...projects].sort((a, b) => b.stars - a.stars);
 ---
@@ -16,7 +16,8 @@ const sorted = [...projects].sort((a, b) => b.stars - a.stars);
     <header class="animate-fade-up">
       <h1 class="text-3xl font-semibold tracking-tight">项目</h1>
       <p class="mt-3 text-muted">
-        共 {sorted.length} 个开源项目。数据在构建时同步，Star 数以此为准。
+        共 {sorted.length} 个开源项目，累计收获 {totalStars} 颗 Star。数据在构建时同步，Star
+        数以此为准。
       </p>
     </header>
 

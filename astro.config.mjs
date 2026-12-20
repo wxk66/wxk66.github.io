@@ -5,7 +5,7 @@ import tailwindcss from '@tailwindcss/vite';
 
 // 站点最终地址：部署时用 SITE_URL 环境变量覆盖。
 // 该地址用于生成 sitemap、canonical、Open Graph 与 RSS 链接。
-const site = process.env.SITE_URL || 'https://wxk66.vercel.app';
+const site = process.env.SITE_URL || 'https://wxk666.pp.ua';
 
 export default defineConfig({
   site,

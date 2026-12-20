@@ -145,8 +145,13 @@ systemctl --user restart wxk66-blog     # 重启
    - Framework preset: **Astro**
    - Build command: `npm run build`
    - Build output directory: `dist`
-3. 环境变量：同上 `GITHUB_TOKEN`（可选）与 `SITE_URL`；
+3. 环境变量：同上 `GITHUB_TOKEN`（可选）与 `SITE_URL`（正式域名 `https://wxk666.pp.ua`）；
 4. 部署后绑定自定义域名（可选）。
+
+> 仓库根目录的 `functions/` 是 Cloudflare Pages Functions 后端接口
+> （`/api/now` 报时、`/api/stars` 实时 Star 统计、`/api/messages` 留言板、`/api/visit` 访问计数），
+> 后两者需要给 Pages 项目绑定名为 `DB` 的 D1 数据库，表结构首次请求时自动创建；部署到 Pages 时自动生效；
+> 在 GitHub Pages 等纯静态托管上不存在，前端会自动降级，不影响页面。
 
 > `robots.txt` 与 `sitemap` 的域名跟随构建时的 `SITE_URL` 自动生成，无需手动同步。
 

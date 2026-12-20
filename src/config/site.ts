@@ -15,8 +15,8 @@ export const SITE = {
   locale: 'zh-CN',
   /** 社交与联系方式 */
   github: 'https://github.com/wxk66',
-  /** 邮箱：请改成你自己的（会出现在「关于」页与页脚） */
-  email: 'hello@example.com',
+  /** 邮箱：留空则不展示（域名邮箱转发开通后再填，如 hello@wxk666.pp.ua） */
+  email: '',
   /** 首页 Hero 主标题 */
   heroTitle: '初中生，AI / 编程 / 科技爱好者。',
   /**
@@ -25,8 +25,15 @@ export const SITE = {
    * 草稿只保存在访问者自己的浏览器里，他人解锁也只影响自己的浏览器。
    */
   editPasscode: '130220',
-  /** 首页精选项目（按 GitHub 仓库名匹配，最多展示 4 个） */
-  featuredProjects: ['private-diary', 'fluxdo', 'clash-node-filter', 'mc-lan-scanner'],
+  /** 首页精选项目（按 GitHub 仓库名匹配，展示 6 个：优先收获了 Star 的代表作） */
+  featuredProjects: [
+    'private-diary',
+    'clash-node-filter',
+    'BigCursor',
+    'jingse-koutu',
+    'lan-enhancer',
+    'mc-lan-scanner',
+  ],
 } as const;
 
 export const NAV = [
@@ -34,6 +41,7 @@ export const NAV = [
   { href: '/projects/', label: '项目' },
   { href: '/blog/', label: '博客' },
   { href: '/games/', label: '游戏' },
+  { href: '/guestbook/', label: '留言' },
   { href: '/about/', label: '关于' },
 ] as const;
 
@@ -69,6 +77,8 @@ export const SKILLS: { name: string; level: 1 | 2 | 3 }[] = [
   { name: 'Rust', level: 1 },
   { name: 'Dart / Flutter', level: 1 },
   { name: 'Astro', level: 2 },
+  { name: 'C#', level: 2 },
+  { name: 'Cloudflare', level: 2 },
   { name: 'PWA', level: 2 },
   { name: 'Linux', level: 2 },
   { name: 'SQL', level: 1 },
@@ -98,7 +108,7 @@ export const TIMELINE: { year: string; title: string; text: string }[] = [
   },
   {
     year: '2026',
-    title: '继续往前走',
-    text: '在学 Flutter 和 Rust，维护 fluxdo；开始把这个博客当成长期项目来养。',
+    title: '把博客搬上 Cloudflare',
+    text: '开源项目累计收获 21 颗 Star，private-diary 占了 12 颗。博客和域名 wxk666.pp.ua 一起迁到 Cloudflare Pages，还给它加了第一个后端接口。',
   },
 ];
